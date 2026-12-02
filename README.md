@@ -15,15 +15,21 @@ Given a hidden state $h \in \mathbb{R}^D$, a Zipfian-ordered tied embedding tabl
 
 The root matrix $W_{\text{root}} = [W_{\text{emb}}[0:H];\, W_{\text{router}}] \in \mathbb{R}^{(H+K) \times D}$ defines a normalized $(H+K)$-way distribution:
 
-$$P_{\text{root}}(c \mid h) = \frac{\exp(h^\top w_{\text{root}, c})}{\sum_{j=0}^{H+K-1} \exp(h^\top w_{\text{root}, j})}$$
+```math
+P_{\text{root}}(c \mid h) = \frac{\exp(h^\top w_{\text{root}, c})}{\sum_{j=0}^{H+K-1} \exp(h^\top w_{\text{root}, j})}
+```
 
 Within each tail cluster $k$, conditional probabilities use only the zero-copy embedding slice $W_{\text{emb}}[s_k:e_k]$:
 
-$$P_{\text{cluster}}(v \mid h, k) = \frac{\exp(h^\top W_{\text{emb}}[v])}{\sum_{u=s_k}^{e_k - 1} \exp(h^\top W_{\text{emb}}[u])}, \quad v \in [s_k, e_k)$$
+```math
+P_{\text{cluster}}(v \mid h, k) = \frac{\exp(h^\top W_{\text{emb}}[v])}{\sum_{u=s_k}^{e_k - 1} \exp(h^\top W_{\text{emb}}[u])}, \quad v \in [s_k, e_k)
+```
 
 By the chain rule of probability, the exact probability over the full vocabulary is:
 
-$$P(v \mid h) = \begin{cases} P_{\text{root}}(v \mid h), & v \in [0, H) \\ P_{\text{root}}(H + k \mid h) \cdot P_{\text{cluster}}(v \mid h, k), & v \in [s_k, e_k) \end{cases}$$
+```math
+P(v \mid h) = \begin{cases} P_{\text{root}}(v \mid h), & v \in [0, H) \\ P_{\text{root}}(H + k \mid h) \cdot P_{\text{cluster}}(v \mid h, k), & v \in [s_k, e_k) \end{cases}
+```
 
 Summing across all $v \in [0, V)$ yields $\sum_{v=0}^{V-1} P(v \mid h) = 1$ identically (verified to $\max |\sum P - 1| \le 1.2 \times 10^{-7}$ in FP32).
 
